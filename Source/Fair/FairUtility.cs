@@ -280,14 +280,14 @@ namespace RimMarket.Fair
 				List<Pawn> colonists = fair.map.mapPawns.FreeColonistsSpawned;
 				for (int i = 0; i < colonists.Count; i++)
 					colonists[i].needs?.mood?.thoughts?.memories?.TryGainMemory(RimMarketDefOf.RimMarket_FairStallWon);
-				Messages.Message("RimMarket.FairPrizeColony".Translate(bestScore), new LookTargets(best.parent), MessageTypeDefOf.PositiveEvent);
+				MarketMessages.Show("RimMarket.FairPrizeColony".Translate(bestScore), new LookTargets(best.parent), MessageTypeDefOf.PositiveEvent);
 				return;
 			}
 			mgr.Record(null, bestFaction, MarketReputation.Appeal, PrizeAppeal, null);
 			if (!bestFaction.defeated && !bestFaction.HostileTo(Faction.OfPlayer))
 				bestFaction.TryAffectGoodwillWith(Faction.OfPlayer, PrizeGoodwill, canSendMessage: false, canSendHostilityLetter: false,
 					RimMarketDefOf.RimMarket_FairPrize);
-			Messages.Message("RimMarket.FairPrizeMerchant".Translate(bestName, bestFaction.Name, bestScore, PrizeGoodwill),
+			MarketMessages.Show("RimMarket.FairPrizeMerchant".Translate(bestName, bestFaction.Name, bestScore, PrizeGoodwill),
 				new LookTargets(best.parent), MessageTypeDefOf.PositiveEvent);
 		}
 

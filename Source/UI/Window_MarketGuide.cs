@@ -230,6 +230,7 @@ namespace RimMarket.UI
 					icon = TexButton.Info;
 					break;
 				case GuideLine.Optional:
+				case GuideLine.Toggle:
 					icon = k.done ? Widgets.CheckboxOnTex : Widgets.CheckboxOffTex;
 					dim = !k.done;
 					break;

@@ -51,6 +51,7 @@ namespace RimMarket.Market
 		public int browsers;
 		public bool auctionHeld;
 		public bool auctionNoted;
+		public bool auctionLaterNoted;
 		public int shoppersDueTick = -1;
 		public bool shoppersSent;
 		public int innEarned;
@@ -145,6 +146,7 @@ namespace RimMarket.Market
 			Scribe_Values.Look(ref browsers, "browsers");
 			Scribe_Values.Look(ref auctionHeld, "auctionHeld");
 			Scribe_Values.Look(ref auctionNoted, "auctionNoted");
+			Scribe_Values.Look(ref auctionLaterNoted, "auctionLaterNoted");
 			Scribe_Values.Look(ref shoppersDueTick, "shoppersDueTick", -1);
 			Scribe_Values.Look(ref shoppersSent, "shoppersSent");
 			Scribe_Values.Look(ref innEarned, "innEarned");

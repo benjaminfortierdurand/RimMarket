@@ -255,11 +255,17 @@ namespace RimMarket.Market
 			return null;
 		}
 
+		public bool AuctionOpenAt(Building_AuctionBlock block)
+		{
+			SlaveAuction a = AuctionAt(block);
+			return a != null && !a.paused;
+		}
+
 		public bool AnyAuctionOn(Map map)
 		{
 			for (int i = 0; i < auctions.Count; i++)
 			{
-				if (auctions[i].block != null && auctions[i].block.Map == map) return true;
+				if (auctions[i].block != null && !auctions[i].paused && auctions[i].block.Map == map) return true;
 			}
 			return false;
 		}
@@ -308,20 +314,20 @@ namespace RimMarket.Market
 						NoteNoBlock(v, lots);
 						continue;
 					}
+					if (!AuctionUtility.OpenIn(v.map, AuctionUtility.AnnounceHours))
+					{
+						NoteAuctionLater(v, lots, block);
+						continue;
+					}
 					v.auctionHeld = true;
 					var a = new SlaveAuction
 					{
 						visitId = v.id,
 						block = block,
 						state = SlaveAuction.StateWaiting,
-						nextLotTick = Find.TickManager.TicksGame + AuctionUtility.AnnounceTicks,
 					};
 					auctions.Add(a);
-					Say("RimMarket.AuctionAnnounced", v.faction?.Name ?? "?", lots, new LookTargets(block), MessageTypeDefOf.NeutralEvent);
-					List<string> buyers = AuctionBuyers.Send(v.map, block, v.faction, AuctionUtility.LotsValue(v));
-					if (buyers.Count > 0)
-						Say("RimMarket.AuctionBuyersComing", string.Join(", ", buyers), new LookTargets(block), MessageTypeDefOf.NeutralEvent);
-					Step(() => AuctionUtility.TryAttractBuyers(v.map));
+					Announce(a, v, lots, "RimMarket.AuctionAnnounced");
 				}
 			}
 			for (int i = auctions.Count - 1; i >= 0; i--)
@@ -382,6 +388,7 @@ namespace RimMarket.Market
 				if (MarketShoppers.GroupsOn(map) > 0) continue;
 				Building_MarketStall stall = ColonyStalls.FirstStocked(map);
 				if (stall == null) continue;
+				ExplainCustomers(stall);
 				float pull = ColonyStalls.Pull(map);
 				if (!Rand.MTBEventOccurs(ColonyStalls.ShopperMtbDays(pull), GenDate.TicksPerDay, ReputationInterval)) continue;
 				string from = MarketShoppers.Send(map, stall.Stall, null);
@@ -407,12 +414,65 @@ namespace RimMarket.Market
 			Say("RimMarket.AuctionNoBlock", v.faction?.Name ?? "?", lots, new LookTargets(v.trader), MessageTypeDefOf.CautionInput);
 		}
 
+		private void NoteAuctionLater(StallVisit v, int lots, Building_AuctionBlock block)
+		{
+			if (v.auctionLaterNoted) return;
+			v.auctionLaterNoted = true;
+			Say("RimMarket.AuctionWaitsForOpening", v.faction?.Name ?? "?", lots, RimMarketMod.Settings.auctionStartHour,
+				new LookTargets(block), MessageTypeDefOf.NeutralEvent);
+		}
+
+		private void Announce(SlaveAuction a, StallVisit v, int lots, string key)
+		{
+			a.paused = false;
+			a.nextLotTick = Find.TickManager.TicksGame + AuctionUtility.AnnounceTicks;
+			v.dutiesDirty = true;
+			Say(key, v.faction?.Name ?? "?", lots, new LookTargets(a.block), MessageTypeDefOf.NeutralEvent);
+			List<string> buyers = AuctionBuyers.Send(v.map, a.block, v.faction, AuctionUtility.LotsValue(v));
+			if (buyers.Count > 0)
+				Say("RimMarket.AuctionBuyersComing", string.Join(", ", buyers), new LookTargets(a.block), MessageTypeDefOf.NeutralEvent);
+			Step(() => AuctionUtility.TryAttractBuyers(v.map));
+		}
+
+		private void PauseAuction(SlaveAuction a, StallVisit v, int left)
+		{
+			a.paused = true;
+			v.dutiesDirty = true;
+			AuctionBuyers.Dismiss(a.block);
+			Say("RimMarket.AuctionPaused", v.faction?.Name ?? "?", left, RimMarketMod.Settings.auctionStartHour,
+				new LookTargets(a.block), MessageTypeDefOf.NeutralEvent);
+		}
+
+		private const int MaxAuctionHold = 60000;
+
+		private bool HoldForAuction(StallVisit v)
+		{
+			if (Find.TickManager.TicksGame - v.endTick >= MaxAuctionHold) return false;
+			if (AuctionFor(v.id) != null) return true;
+			if (v.auctionHeld || !RimMarketMod.Settings.slaveAuctions) return false;
+			return AuctionUtility.CountLots(v) > 0 && AuctionUtility.FindBlock(v, auctions) != null;
+		}
+
 		private void AuctionStep(SlaveAuction a, StallVisit v)
 		{
 			int now = Find.TickManager.TicksGame;
 			if (a.state == SlaveAuction.StateWaiting)
 			{
+				if (a.paused)
+				{
+					if (!AuctionUtility.OpenIn(v.map, AuctionUtility.AnnounceHours)) return;
+					int back = AuctionUtility.CountLots(v, a);
+					if (back == 0) StartLot(a, v);
+					else Announce(a, v, back, "RimMarket.AuctionResumes");
+					return;
+				}
 				if (now < a.nextLotTick) return;
+				int left = AuctionUtility.OpenIn(v.map, 0) ? 0 : AuctionUtility.CountLots(v, a);
+				if (left > 0)
+				{
+					PauseAuction(a, v, left);
+					return;
+				}
 				StartLot(a, v);
 				return;
 			}
@@ -826,6 +886,7 @@ namespace RimMarket.Market
 		private List<Faction> fairExcluded = new List<Faction>();
 		private int lastFairTick;
 		private bool guideOffered;
+		private bool customersExplained;
 
 		public bool AnyFair => fairs.Count > 0;
 
@@ -865,6 +926,14 @@ namespace RimMarket.Market
 			guideOffered = true;
 			Find.LetterStack.ReceiveLetter("RimMarket.GuideLetterLabel".Translate(), "RimMarket.GuideLetterText".Translate(),
 				LetterDefOf.NeutralEvent, new LookTargets(marker));
+		}
+
+		private void ExplainCustomers(Building_MarketStall stall)
+		{
+			if (customersExplained) return;
+			customersExplained = true;
+			Find.LetterStack.ReceiveLetter("RimMarket.CustomersLetterLabel".Translate(), "RimMarket.CustomersLetterText".Translate(),
+				LetterDefOf.NeutralEvent, new LookTargets(stall));
 		}
 
 		public void RemoveFair(GreatFair fair)
@@ -1169,7 +1238,7 @@ namespace RimMarket.Market
 		{
 			StallVisit v = VisitFor(lord);
 			if (v == null) return false;
-			if (normal) return !v.closed && v.StallOk && Find.TickManager.TicksGame >= v.endTick && !HoldForFighting(v);
+			if (normal) return !v.closed && v.StallOk && Find.TickManager.TicksGame >= v.endTick && !HoldForFighting(v) && !HoldForAuction(v);
 			if (v.closed) return true;
 			if (!v.StallOk) return true;
 			if (!v.TraderOk) return true;
@@ -1288,7 +1357,7 @@ namespace RimMarket.Market
 					return;
 			}
 			if (!S.showMessages) return;
-			Messages.Message(text + " " + ReputationUtility.TakingsText(v), targets, type, historical: true);
+			MarketMessages.Show(text + " " + ReputationUtility.TakingsText(v), targets, type);
 		}
 
 		public void Notify_Traded(Pawn trader, float bought, float sold)
@@ -1848,19 +1917,19 @@ namespace RimMarket.Market
 		private static void Say(string key, NamedArgument a, LookTargets targets, MessageTypeDef type)
 		{
 			if (!S.showMessages) return;
-			Messages.Message(key.Translate(a), targets, type, historical: true);
+			MarketMessages.Show(key.Translate(a), targets, type);
 		}
 
 		private static void Say(string key, NamedArgument a, NamedArgument b, LookTargets targets, MessageTypeDef type)
 		{
 			if (!S.showMessages) return;
-			Messages.Message(key.Translate(a, b), targets, type, historical: true);
+			MarketMessages.Show(key.Translate(a, b), targets, type);
 		}
 
 		private static void Say(string key, NamedArgument a, NamedArgument b, NamedArgument c, LookTargets targets, MessageTypeDef type)
 		{
 			if (!S.showMessages) return;
-			Messages.Message(key.Translate(a, b, c), targets, type, historical: true);
+			MarketMessages.Show(key.Translate(a, b, c), targets, type);
 		}
 
 		public override void ExposeData()
@@ -1900,6 +1969,7 @@ namespace RimMarket.Market
 			Scribe_Collections.Look(ref fairExcluded, "fairExcluded", LookMode.Reference);
 			Scribe_Values.Look(ref lastFairTick, "lastFairTick");
 			Scribe_Values.Look(ref guideOffered, "guideOffered");
+			Scribe_Values.Look(ref customersExplained, "customersExplained");
 			Scribe_Collections.Look(ref leaving, "leaving", LookMode.Deep);
 			Scribe_Collections.Look(ref knownThieves, "knownThieves", LookMode.Value);
 			if (Scribe.mode == LoadSaveMode.Saving) letInLords.RemoveAll(id => !Find.Maps.Any(m => m.lordManager.lords.Any(l => l.loadID == id)));

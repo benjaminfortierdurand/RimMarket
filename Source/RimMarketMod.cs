@@ -168,6 +168,13 @@ namespace RimMarket
 				ChoiceRow("ThiefReaction", s.thiefReaction, reactions, v => s.thiefReaction = v, SubIndent);
 			}
 			Check("SlaveAuctions", ref s.slaveAuctions, Hint("SlaveAuctions"));
+			if (s.slaveAuctions)
+			{
+				s.auctionStartHour = Mathf.RoundToInt(Slider("AuctionStartHour", s.auctionStartHour, 0f, 23f, 1f, HourOfDay(s.auctionStartHour), Hint("AuctionHours"), SubIndent));
+				if (s.auctionEndHour <= s.auctionStartHour) s.auctionEndHour = s.auctionStartHour + 1;
+				s.auctionEndHour = Mathf.RoundToInt(Slider("AuctionEndHour", s.auctionEndHour, 1f, 24f, 1f, HourOfDay(s.auctionEndHour), Hint("AuctionHours"), SubIndent));
+				if (s.auctionEndHour <= s.auctionStartHour) s.auctionStartHour = s.auctionEndHour - 1;
+			}
 			Check("Fair", ref s.fairEnabled, Hint("Fair"));
 			if (s.fairEnabled)
 			{
@@ -207,6 +214,8 @@ namespace RimMarket
 		private static string Hint(string key) => ("RimMarket.Settings." + key + "Hint").Translate();
 
 		private static string Days(float days) => "RimMarket.Settings.Days".Translate(days.ToString("0.##"));
+
+		private static string HourOfDay(int hour) => "RimMarket.Settings.HourOfDay".Translate(hour);
 
 		private Rect NextRow(float indent)
 		{

@@ -26,6 +26,10 @@ namespace RimMarket.UI
 		public static readonly Texture2D BuildMarket = Load("RimMarket_BuildMarket");
 		public static readonly Texture2D StallSetup =
 			ContentFinder<Texture2D>.Get("UI/Commands/SellableItems", reportFailure: false) ?? Trade;
+		public static readonly Texture2D CopySetup =
+			ContentFinder<Texture2D>.Get("UI/Commands/CopySettings", reportFailure: false) ?? Trade;
+		public static readonly Texture2D PasteSetup =
+			ContentFinder<Texture2D>.Get("UI/Commands/PasteSettings", reportFailure: false) ?? Trade;
 		public static readonly Texture2D Plus =
 			ContentFinder<Texture2D>.Get("UI/Buttons/Plus", reportFailure: false) ?? Trade;
 		public static readonly Texture2D Minus =

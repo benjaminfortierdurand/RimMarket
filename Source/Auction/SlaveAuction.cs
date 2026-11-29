@@ -43,6 +43,7 @@ namespace RimMarket.Auction
 		public int nextChantTick;
 		public bool pitched;
 		public int lastCallTick = -1;
+		public bool paused;
 
 		public bool LotRunning => state == StateLot && lot != null;
 
@@ -61,6 +62,7 @@ namespace RimMarket.Auction
 			Scribe_Values.Look(ref leader, "leader");
 			Scribe_Values.Look(ref leaderIndex, "leaderIndex", -1);
 			Scribe_Values.Look(ref moodGiven, "moodGiven");
+			Scribe_Values.Look(ref paused, "paused");
 			Scribe_Collections.Look(ref bidders, "bidders", LookMode.Deep);
 			Scribe_Collections.Look(ref done, "done", LookMode.Reference);
 			if (Scribe.mode != LoadSaveMode.PostLoadInit) return;

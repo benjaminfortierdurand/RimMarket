@@ -12,7 +12,7 @@ namespace RimMarket.HarmonyPatches
 
 		public static bool Prepare()
 		{
-			System.Type type = AccessTools.TypeByName("FactionTerritories.GameComponent_FactionTerritories");
+			System.Type type = GenTypes.GetTypeInAnyAssembly("FactionTerritories.GameComponent_FactionTerritories");
 			target = type == null ? null : AccessTools.Method(type, "TryClassifyEligibleMap");
 			return target != null;
 		}

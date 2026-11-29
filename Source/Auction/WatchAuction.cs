@@ -22,7 +22,7 @@ namespace RimMarket.Auction
 		protected override bool CanInteractWith(Pawn pawn, Thing t, bool inBed)
 		{
 			if (inBed || !(t is Building_AuctionBlock block)) return false;
-			if (MarketManager.Instance?.AuctionAt(block) == null) return false;
+			if (MarketManager.Instance == null || !MarketManager.Instance.AuctionOpenAt(block)) return false;
 			return base.CanInteractWith(pawn, t, inBed);
 		}
 	}
@@ -31,7 +31,7 @@ namespace RimMarket.Auction
 	{
 		protected override IEnumerable<Toil> MakeNewToils()
 		{
-			this.FailOn(() => !(TargetThingA is Building_AuctionBlock block) || MarketManager.Instance?.AuctionAt(block) == null);
+			this.FailOn(() => !(TargetThingA is Building_AuctionBlock block) || MarketManager.Instance == null || !MarketManager.Instance.AuctionOpenAt(block));
 			foreach (Toil toil in base.MakeNewToils())
 			{
 				if (toil.defaultCompleteMode == ToilCompleteMode.Delay) toil.socialMode = RandomSocialMode.SuperActive;

@@ -10,6 +10,12 @@ namespace RimMarket.Auction
 	{
 		private SlaveAuction Auction => MarketManager.Instance?.AuctionAt(this);
 
+		public override void Print(SectionLayer layer)
+		{
+			if (AuctionCage.ChosenFor(this)) AuctionCage.Print(layer, this);
+			else base.Print(layer);
+		}
+
 		public override string GetInspectString()
 		{
 			string s = base.GetInspectString();
@@ -20,6 +26,10 @@ namespace RimMarket.Auction
 			{
 				lines.Add("RimMarket.AuctionIdle".Translate());
 				if (Spawned && MarketUtility.MarkerAt(Map, Position) == null) lines.Add("RimMarket.StallNoMarker".Translate());
+			}
+			else if (a.paused)
+			{
+				lines.Add("RimMarket.AuctionPausedLine".Translate(RimMarketMod.Settings.auctionStartHour));
 			}
 			else if (!a.LotRunning)
 			{

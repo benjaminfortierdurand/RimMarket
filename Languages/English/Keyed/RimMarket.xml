@@ -197,6 +197,10 @@
 	<RimMarket.ColonyStallBusy>{0} is trading from this stall</RimMarket.ColonyStallBusy>
 	<RimMarket.ColonyStallSetup>Set up the stall</RimMarket.ColonyStallSetup>
 	<RimMarket.ColonyStallSetupDesc>Open the sales table: what this stall sells, how many and at what price.</RimMarket.ColonyStallSetupDesc>
+	<RimMarket.StallCopySetup>Copy sales table</RimMarket.StallCopySetup>
+	<RimMarket.StallCopySetupDesc>Copy what this stall sells: articles, counts, prices, quality, refill and keep home. Paste it on other stalls to set them up the same way.</RimMarket.StallCopySetupDesc>
+	<RimMarket.StallPasteSetup>Paste sales table</RimMarket.StallPasteSetup>
+	<RimMarket.StallPasteSetupDesc>Replace this stall's sales table with the copied one. A stall that was not a colony stall becomes one. Select several stalls to set them all up at once.\n\nCounts are per stall: 50 to sell, pasted on five stalls, is 250 to sell.</RimMarket.StallPasteSetupDesc>
 	<RimMarket.ColonyStallEmpty>Colony stall: nothing for sale yet. Use Set up the stall.</RimMarket.ColonyStallEmpty>
 	<RimMarket.ColonyStallForSale>Colony stall, for sale:</RimMarket.ColonyStallForSale>
 	<RimMarket.ColonyStallRefillLine>  {0}: kept at {1}, {2} on the counter, {3} of value</RimMarket.ColonyStallRefillLine>
@@ -495,6 +499,10 @@ With Better Architect Menu, look in World, right under Miscellaneous.</RimMarket
 	<!-- Slave auctions -->
 	<RimMarket.Settings.SlaveAuctions>Slave auctions</RimMarket.Settings.SlaveAuctions>
 	<RimMarket.Settings.SlaveAuctionsHint>When a caravan with slaves for sale sets up at your market and an auction post stands in the square, the slaver auctions them there, one lot at a time. Buyers from other factions come to bid, your guests join in, and so can you.</RimMarket.Settings.SlaveAuctionsHint>
+	<RimMarket.Settings.AuctionStartHour>Auction opens at</RimMarket.Settings.AuctionStartHour>
+	<RimMarket.Settings.AuctionEndHour>Auction closes at</RimMarket.Settings.AuctionEndHour>
+	<RimMarket.Settings.AuctionHoursHint>Lots are only called between these hours. A lot already at the post is finished, then the slaver goes to rest like any other merchant and the sale goes on the next day. The caravan waits for its last lot before packing up, one extra day at most.\n\n0h to 24h: the auction never stops, like before.</RimMarket.Settings.AuctionHoursHint>
+	<RimMarket.Settings.HourOfDay>{0}h</RimMarket.Settings.HourOfDay>
 	<RimMarket.AuctionBuyerNamed>{0} of {1}</RimMarket.AuctionBuyerNamed>
 	<RimMarket.AuctionBuyersComing>Buyers are on their way for the auction: {0}. They take a seat in front of the post, bid with their own silver and leave with whatever they win.</RimMarket.AuctionBuyersComing>
 	<RimMarket.AuctionIdle>No auction under way.</RimMarket.AuctionIdle>
@@ -509,6 +517,10 @@ With Better Architect Menu, look in World, right under Miscellaneous.</RimMarket
 	<RimMarket.AuctionYouLead>your colony holds the highest bid</RimMarket.AuctionYouLead>
 	<RimMarket.AuctionNotEnoughSilver>not enough silver in your stockpiles for a bid of {0}</RimMarket.AuctionNotEnoughSilver>
 	<RimMarket.AuctionAnnounced>The {0} slaver will auction off the slaves they brought ({1} lots) at your auction post in two hours. Bring silver.</RimMarket.AuctionAnnounced>
+	<RimMarket.AuctionWaitsForOpening>The {0} slaver brought slaves to sell ({1} lots). The auction opens at {2}h, they wait for it.</RimMarket.AuctionWaitsForOpening>
+	<RimMarket.AuctionPaused>The {0} slaver stops the auction for today, {1} lots left. The sale goes on at {2}h.</RimMarket.AuctionPaused>
+	<RimMarket.AuctionResumes>The {0} slaver goes on with the auction in two hours, {1} lots left. Bring silver.</RimMarket.AuctionResumes>
+	<RimMarket.AuctionPausedLine>Auction stopped for today. The sale goes on at {0}h.</RimMarket.AuctionPausedLine>
 	<RimMarket.AuctionLotOpen>Lot {0} at the post: {1}. Bidding opens at {2} silver.</RimMarket.AuctionLotOpen>
 	<RimMarket.AuctionLotWithdrawn>{0} was taken off the post.</RimMarket.AuctionLotWithdrawn>
 	<RimMarket.AuctionOver>The {0} slaver closes the auction.</RimMarket.AuctionOver>
@@ -814,6 +826,8 @@ They are yours now. Your haulers will put them away, or you can jump to them fro
 	<RimMarket.Settings.OpenGuide>Open the market guide</RimMarket.Settings.OpenGuide>
 	<RimMarket.Guide.GizmoLabel>Guide</RimMarket.Guide.GizmoLabel>
 	<RimMarket.Guide.GizmoDesc>Open the market guide: where to place everything, what your market still needs on this map, and why no caravan has come yet.</RimMarket.Guide.GizmoDesc>
+	<RimMarket.CustomersLetterLabel>Customers for your stall</RimMarket.CustomersLetterLabel>
+	<RimMarket.CustomersLetterText>Your colony stall has goods on it. Who comes to buy, and what brings more of them:\n\n- Shoppers from friendly factions walk over during the day, from 8h to 18h, when the colony is safe. How often is a setting (mod settings, Visitors).\n- Prices matter most. Sell cheap and they come up to twice as often, sell dear and they come a lot less. The sales table tells you how often to expect them.\n- Selling a lot of the same thing lowers demand for it for a few days, so vary your goods.\n- A merchant at a stall draws shoppers of their own, an hour or two after setting up. They browse your stalls too.\n- With Hospitality or Hotels and Recreation, your guests buy at the counter.\n- A Great Fair brings the biggest crowds.\n\nThe Guide button on the marker has the rest.</RimMarket.CustomersLetterText>
 	<RimMarket.GuideLetterLabel>Your first market</RimMarket.GuideLetterLabel>
 	<RimMarket.GuideLetterText>The marker is down. Now build a few market stalls inside its area, keep the merchant's spot at the end of each counter free, and leave caravans a way in from the map edge.\n\nSelect the marker and press Guide to see, step by step, what your market still needs and why no caravan has come yet.</RimMarket.GuideLetterText>
 	<RimMarket.Guide.Title>Market guide</RimMarket.Guide.Title>
@@ -857,7 +871,7 @@ A table with chairs or a campfire inside the market area gives them a place for 
 	<RimMarket.Guide.FeeHaggle>Haggling: {0}</RimMarket.Guide.FeeHaggle>
 	<RimMarket.Guide.FeeDay>Market day: {0}</RimMarket.Guide.FeeDay>
 	<RimMarket.Guide.ColonyStallTitle>Your colony stall</RimMarket.Guide.ColonyStallTitle>
-	<RimMarket.Guide.ColonyStallBody>Any stall can sell your own goods: select it and make it a colony stall. Its sales table lists what you own. Pick what to sell, how many and at what price, and your haulers bring the goods over.\n\nShoppers from friendly factions and your guests pay at the counter. Cheaper prices bring shoppers by more often. Selling a lot of the same thing lowers demand for it for a few days, the bar under each name in the sales table shows it, so vary your goods.</RimMarket.Guide.ColonyStallBody>
+	<RimMarket.Guide.ColonyStallBody>Any stall can sell your own goods: select it and make it a colony stall. Its sales table lists what you own. Pick what to sell, how many and at what price, and your haulers bring the goods over. With several stalls, set one up, copy its sales table and paste it on the others.\n\nShoppers from friendly factions and your guests pay at the counter. Cheaper prices bring shoppers by more often. Selling a lot of the same thing lowers demand for it for a few days, the bar under each name in the sales table shows it, so vary your goods.</RimMarket.Guide.ColonyStallBody>
 	<RimMarket.Guide.ColonyStallBuilt>A colony stall</RimMarket.Guide.ColonyStallBuilt>
 	<RimMarket.Guide.ColonyStallStocked>Goods on its sales table</RimMarket.Guide.ColonyStallStocked>
 	<RimMarket.Guide.InnTitle>The inn</RimMarket.Guide.InnTitle>
@@ -866,7 +880,7 @@ A table with chairs or a campfire inside the market area gives them a place for 
 	<RimMarket.Guide.FairTitle>The Great Fair</RimMarket.Guide.FairTitle>
 	<RimMarket.Guide.FairBody>With three stalls or more, the marker can announce a Great Fair three days ahead. On the day, up to six caravans set up at once, crowds of shoppers come with fuller purses (the more stalls, the bigger the crowds), and your colonists come to enjoy it.\n\nAt six in the evening the judges pick the best stall. The fair closes at ten with sky lanterns, or fireworks if most stalls are built from metal.</RimMarket.Guide.FairBody>
 	<RimMarket.Guide.AuctionTitle>Slave auctions</RimMarket.Guide.AuctionTitle>
-	<RimMarket.Guide.AuctionBody>Build an auction post (Architect, Market) inside the market. When a caravan brings slaves, the auction is announced two hours ahead and buyers come to sit in front of the post. Each lot opens at half its value.\n\nSelect the post while a lot is up to bid. If nobody outbids you, the silver comes out of your stockpiles and the slave joins your colony.</RimMarket.Guide.AuctionBody>
+	<RimMarket.Guide.AuctionBody>Build an auction post (Architect, Market) inside the market. When a caravan brings slaves, the auction is announced two hours ahead and buyers come to sit in front of the post. Each lot opens at half its value.\n\nLots are only called during the auction hours (mod settings, Events). After that the slaver goes to rest and the sale goes on the next day, and the caravan stays until its last lot.\n\nSelect the post while a lot is up to bid. If nobody outbids you, the silver comes out of your stockpiles and the slave joins your colony.</RimMarket.Guide.AuctionBody>
 	<RimMarket.Guide.AuctionPost>An auction post</RimMarket.Guide.AuctionPost>
 	<RimMarket.Guide.RoutesTitle>Routes, orders and notices</RimMarket.Guide.RoutesTitle>
 	<RimMarket.Guide.HegemonyTitle>Hegemony</RimMarket.Guide.HegemonyTitle>

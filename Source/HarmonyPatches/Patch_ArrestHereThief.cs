@@ -15,7 +15,7 @@ namespace RimMarket.HarmonyPatches
 
 		public static bool Prepare()
 		{
-			System.Type type = AccessTools.TypeByName("CapturedPersons.FloatMenuOptionProvider_ArrestHere");
+			System.Type type = GenTypes.GetTypeInAnyAssembly("CapturedPersons.FloatMenuOptionProvider_ArrestHere");
 			target = type == null ? null : AccessTools.Method(type, "GetSingleOptionFor", new[] { typeof(Pawn), typeof(FloatMenuContext) });
 			return target != null;
 		}

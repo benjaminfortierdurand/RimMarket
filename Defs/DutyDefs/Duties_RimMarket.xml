@@ -31,6 +31,7 @@
 		<thinkNode Class="ThinkNode_Priority">
 			<subNodes>
 				<li Class="RimMarket.AI.JobGiver_PayStallFee" />
+				<li Class="RimMarket.Inn.JobGiver_SleepAtInn" />
 				<li Class="ThinkNode_Subtree">
 					<treeDef>SatisfyBasicNeeds</treeDef>
 				</li>

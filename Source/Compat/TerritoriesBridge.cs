@@ -33,7 +33,7 @@ namespace RimMarket.Compat
 			resolved = true;
 			try
 			{
-				Type cache = AccessTools.TypeByName("FactionTerritories.TerritoryOwnershipCache");
+				Type cache = GenTypes.GetTypeInAnyAssembly("FactionTerritories.TerritoryOwnershipCache");
 				MethodInfo m = cache == null ? null : AccessTools.Method(cache, "TryGetClaimingFactions");
 				ParameterInfo[] ps = m?.GetParameters();
 				if (ps == null || ps.Length != 2 || ps[1].ParameterType != typeof(List<int>)) return;

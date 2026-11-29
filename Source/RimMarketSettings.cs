@@ -38,6 +38,8 @@ namespace RimMarket
 		public const bool DefAwayStalls = true;
 		public const bool DefHegemony = true;
 		public const bool DefSlaveAuctions = true;
+		public const int DefAuctionStartHour = 8;
+		public const int DefAuctionEndHour = 18;
 		public const int DefInnPrice = 20;
 		public const bool DefTradeRoutes = true;
 		public const bool DefSpecialOrders = true;
@@ -83,6 +85,8 @@ namespace RimMarket
 		public bool hegemonyGoodwill = DefHegemony;
 		public bool hegemonyTerritory = DefHegemony;
 		public bool slaveAuctions = DefSlaveAuctions;
+		public int auctionStartHour = DefAuctionStartHour;
+		public int auctionEndHour = DefAuctionEndHour;
 		public int innPrice = DefInnPrice;
 		public bool tradeRoutes = DefTradeRoutes;
 		public bool specialOrders = DefSpecialOrders;
@@ -107,6 +111,8 @@ namespace RimMarket
 		public int GuardCap => maxGuards >= NoGuardLimit ? int.MaxValue : System.Math.Max(maxGuards, guardsAtStall + 1);
 
 		public int MarketTicks => (int)(marketDays * 60000f);
+
+		public bool AuctionHour(int hour) => auctionEndHour <= auctionStartHour || (hour >= auctionStartHour && hour < auctionEndHour);
 
 		public int FeeModeSafe => Sanitize(feeMode);
 
@@ -172,6 +178,8 @@ namespace RimMarket
 			thiefMtbDays = DefThiefMtbDays;
 			thiefReaction = DefThiefReaction;
 			slaveAuctions = DefSlaveAuctions;
+			auctionStartHour = DefAuctionStartHour;
+			auctionEndHour = DefAuctionEndHour;
 			fairEnabled = DefFairEnabled;
 			fairCost = DefFairCost;
 			fairCooldownDays = DefFairCooldownDays;
@@ -228,6 +236,8 @@ namespace RimMarket
 			Scribe_Values.Look(ref hegemonyGoodwill, "hegemonyGoodwill", DefHegemony);
 			Scribe_Values.Look(ref hegemonyTerritory, "hegemonyTerritory", DefHegemony);
 			Scribe_Values.Look(ref slaveAuctions, "slaveAuctions", DefSlaveAuctions);
+			Scribe_Values.Look(ref auctionStartHour, "auctionStartHour", DefAuctionStartHour);
+			Scribe_Values.Look(ref auctionEndHour, "auctionEndHour", DefAuctionEndHour);
 			Scribe_Values.Look(ref innPrice, "innPrice", DefInnPrice);
 			Scribe_Values.Look(ref tradeRoutes, "tradeRoutes", DefTradeRoutes);
 			Scribe_Values.Look(ref specialOrders, "specialOrders", DefSpecialOrders);

@@ -276,10 +276,12 @@ Select the spot to paint its area like a stockpile zone, or hide it once you kno
 				<randomGraphics>
 					<li>Things/Building/RimMarket_AuctionPost</li>
 					<li>Things/Building/RimMarket_AuctionPostModern</li>
+					<li>Things/Building/RimMarket_AuctionCage</li>
 				</randomGraphics>
 				<optionalNames>
 					<li>Iron post</li>
 					<li>Steel pillar</li>
+					<li>Cage</li>
 				</optionalNames>
 			</li>
 		</comps>

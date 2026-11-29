@@ -4,6 +4,7 @@ using RimMarket.UI;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace RimMarket.Buildings
 {
@@ -48,6 +49,22 @@ namespace RimMarket.Buildings
 		{
 			if (ColonyStalls.KeptOffStalls(t)) return false;
 			return !t.TryGetQuality(out QualityCategory q) || quality.Includes(q);
+		}
+
+		public void TakeFrom(StallOrder other)
+		{
+			toSell = other.toSell;
+			priceFactor = other.priceFactor;
+			quality = other.quality;
+			refill = other.refill;
+			reserve = other.reserve;
+		}
+
+		public StallOrder Copy()
+		{
+			var copy = new StallOrder { def = def };
+			copy.TakeFrom(this);
+			return copy;
 		}
 
 		public void ExposeData()
@@ -246,6 +263,26 @@ namespace RimMarket.Buildings
 			if (Spawned) MapHeld.listerHaulables.Notify_HaulSourceChanged(this);
 		}
 
+		public void PasteOrders(IReadOnlyList<StallOrder> source)
+		{
+			if (source == null) return;
+			SetColonyStall(true);
+			var next = new List<StallOrder>();
+			for (int i = 0; i < source.Count; i++)
+			{
+				StallOrder from = source[i];
+				if (from?.def == null || from.toSell <= 0 || !ColonyStalls.CanSell(from.def)) continue;
+				StallOrder order = OrderFor(from.def) ?? new StallOrder { def = from.def };
+				order.TakeFrom(from);
+				next.Add(order);
+			}
+			orders.Clear();
+			orders.AddRange(next);
+			TrimStock();
+			Stall?.MarkDisplayDirty();
+			if (Spawned) MapHeld.listerHaulables.Notify_HaulSourceChanged(this);
+		}
+
 		public void Notify_Sold(ThingDef def, int count)
 		{
 			StallOrder order = OrderFor(def);
@@ -368,14 +405,46 @@ namespace RimMarket.Buildings
 					action = () => Find.WindowStack.Add(new Dialog_StallAwning(this)),
 				};
 			}
-			if (!colonyStall) yield break;
-			yield return new Command_Action
+			if (colonyStall)
 			{
-				defaultLabel = "RimMarket.ColonyStallSetup".Translate(),
-				defaultDesc = "RimMarket.ColonyStallSetupDesc".Translate(),
-				icon = RimMarketIcons.StallSetup,
-				action = () => Find.WindowStack.Add(new Dialog_ColonyStall(this)),
+				yield return new Command_Action
+				{
+					defaultLabel = "RimMarket.ColonyStallSetup".Translate(),
+					defaultDesc = "RimMarket.ColonyStallSetupDesc".Translate(),
+					icon = RimMarketIcons.StallSetup,
+					action = () => Find.WindowStack.Add(new Dialog_ColonyStall(this)),
+				};
+				var copy = new Command_Action
+				{
+					defaultLabel = "RimMarket.StallCopySetup".Translate(),
+					defaultDesc = "RimMarket.StallCopySetupDesc".Translate(),
+					icon = RimMarketIcons.CopySetup,
+					hotKey = KeyBindingDefOf.Misc4,
+					action = delegate
+					{
+						SoundDefOf.Tick_High.PlayOneShotOnCamera();
+						StallSetupClipboard.Copy(this);
+					},
+				};
+				if (orders.Count == 0) copy.Disable("RimMarket.ColonyStallEmpty".Translate());
+				yield return copy;
+			}
+			else if (!StallSetupClipboard.HasCopied) yield break;
+			var paste = new Command_Action
+			{
+				defaultLabel = "RimMarket.StallPasteSetup".Translate(),
+				defaultDesc = "RimMarket.StallPasteSetupDesc".Translate(),
+				icon = RimMarketIcons.PasteSetup,
+				hotKey = KeyBindingDefOf.Misc5,
+				action = delegate
+				{
+					SoundDefOf.Tick_High.PlayOneShotOnCamera();
+					StallSetupClipboard.PasteInto(this);
+				},
 			};
+			if (!StallSetupClipboard.HasCopied) paste.Disable();
+			else if (!colonyStall && visit != null) paste.Disable("RimMarket.ColonyStallBusy".Translate(visit.trader?.LabelShortCap ?? "?"));
+			yield return paste;
 		}
 
 		public override void ExposeData()

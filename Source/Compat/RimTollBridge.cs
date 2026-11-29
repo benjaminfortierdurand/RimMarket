@@ -1,6 +1,5 @@
 using System;
 using System.Reflection;
-using HarmonyLib;
 using RimWorld;
 using Verse;
 using Verse.AI.Group;
@@ -35,8 +34,8 @@ namespace RimMarket.Compat
 			resolved = true;
 			try
 			{
-				Type state = AccessTools.TypeByName("RimToll.GameComponent_TollState");
-				Type memory = AccessTools.TypeByName("RimToll.FactionTollMemory");
+				Type state = GenTypes.GetTypeInAnyAssembly("RimToll.GameComponent_TollState");
+				Type memory = GenTypes.GetTypeInAnyAssembly("RimToll.FactionTollMemory");
 				if (state == null || memory == null) return;
 				instanceProp = state.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static);
 				resentmentFor = state.GetMethod("ResentmentFor", BindingFlags.Public | BindingFlags.Instance,
@@ -46,10 +45,10 @@ namespace RimMarket.Compat
 				lastTollTick = memory.GetField("lastTollTick", BindingFlags.Public | BindingFlags.Instance);
 				suppressPatch = state.GetField("SuppressPatch", BindingFlags.Public | BindingFlags.Static);
 				if (suppressPatch != null && suppressPatch.FieldType != typeof(bool)) suppressPatch = null;
-				tollVisit = AccessTools.TypeByName("RimToll.AI.LordJob_TollVisit");
+				tollVisit = GenTypes.GetTypeInAnyAssembly("RimToll.AI.LordJob_TollVisit");
 				caseIdField = tollVisit?.GetField("caseId", BindingFlags.Public | BindingFlags.Instance);
 				getCase = state.GetMethod("GetCase", BindingFlags.Public | BindingFlags.Instance, null, new[] { typeof(int) }, null);
-				originalJobField = AccessTools.TypeByName("RimToll.TollCase")?.GetField("originalJob", BindingFlags.Public | BindingFlags.Instance);
+				originalJobField = GenTypes.GetTypeInAnyAssembly("RimToll.TollCase")?.GetField("originalJob", BindingFlags.Public | BindingFlags.Instance);
 				if (caseIdField != null && caseIdField.FieldType != typeof(int)) caseIdField = null;
 			}
 			catch (Exception e)

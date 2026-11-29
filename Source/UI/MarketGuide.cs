@@ -19,6 +19,7 @@ namespace RimMarket.UI
 		Optional,
 		Info,
 		Problem,
+		Toggle,
 	}
 
 	public class GuideCheck
@@ -228,7 +229,7 @@ namespace RimMarket.UI
 			{
 				new GuideCheck("RimMarket.Guide.FeeDifficulty".Translate(MarketDifficulty.Label(MarketDifficulty.Level)), true, GuideLine.Info),
 				new GuideCheck("RimMarket.Guide.FeeMode".Translate(fee), true, GuideLine.Info),
-				new GuideCheck("RimMarket.Guide.FeeHaggle".Translate(haggle), true, GuideLine.Info),
+				new GuideCheck("RimMarket.Guide.FeeHaggle".Translate(haggle), s.haggleEnabled, GuideLine.Toggle),
 				new GuideCheck("RimMarket.Guide.FeeDay".Translate("RimMarket.Settings.Days".Translate(s.marketDays.ToString("0.##"))), true, GuideLine.Info),
 			};
 		}
@@ -248,7 +249,7 @@ namespace RimMarket.UI
 		private static GuideCheck OnOff(string key, bool on)
 		{
 			string state = (on ? "RimMarket.Guide.On" : "RimMarket.Guide.Off").Translate();
-			return new GuideCheck("RimMarket.Guide.SettingState".Translate(("RimMarket.Settings." + key).Translate(), state), on, GuideLine.Info);
+			return new GuideCheck("RimMarket.Guide.SettingState".Translate(("RimMarket.Settings." + key).Translate(), state), on, GuideLine.Toggle);
 		}
 
 		private static List<GuideCheck> ColonyChecks(Map map)

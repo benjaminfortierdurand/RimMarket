@@ -17,6 +17,7 @@ namespace RimMarket.Auction
 	public static class AuctionUtility
 	{
 		public const int AnnounceTicks = 5000;
+		public const int AnnounceHours = AnnounceTicks / GenDate.TicksPerHour;
 		public const int LotTicks = 5000;
 		public const int BetweenLotsTicks = 1250;
 		public const int SoftCloseTicks = 750;
@@ -53,15 +54,23 @@ namespace RimMarket.Auction
 			return null;
 		}
 
-		public static int CountLots(StallVisit v)
+		public static int CountLots(StallVisit v, SlaveAuction a = null)
 		{
 			if (v == null || !v.LordAlive) return 0;
 			int n = 0;
 			for (int i = 0; i < v.lord.ownedPawns.Count; i++)
 			{
-				if (ForSale(v.lord.ownedPawns[i], v)) n++;
+				Pawn p = v.lord.ownedPawns[i];
+				if (a != null && a.done.Contains(p)) continue;
+				if (ForSale(p, v)) n++;
 			}
 			return n;
+		}
+
+		public static bool OpenIn(Map map, int hoursAhead)
+		{
+			if (map == null) return false;
+			return RimMarketMod.Settings.AuctionHour((GenLocalDate.HourOfDay(map) + hoursAhead) % 24);
 		}
 
 		public static Building_AuctionBlock FindBlock(StallVisit v, IEnumerable<SlaveAuction> running)
@@ -191,7 +200,7 @@ namespace RimMarket.Auction
 			MarketManager mgr = MarketManager.Instance;
 			if (mgr == null || v == null || v.closed || !v.arrivalSignalled || !v.TraderOk) return false;
 			SlaveAuction a = mgr.AuctionOf(v);
-			if (a?.block == null || !a.block.Spawned || a.block.Map != v.map) return false;
+			if (a?.block == null || a.paused || !a.block.Spawned || a.block.Map != v.map) return false;
 			Map map = v.map;
 			for (int i = 0; i < CallerSides.Length; i++)
 			{
