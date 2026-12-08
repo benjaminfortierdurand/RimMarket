@@ -130,6 +130,7 @@ namespace RimMarket
 			int least = s.guardsAtStall + 1;
 			string most = s.maxGuards >= RimMarketSettings.NoGuardLimit ? "RimMarket.Settings.NoLimit".Translate().ToString() : Mathf.Max(s.maxGuards, least).ToString();
 			s.maxGuards = Mathf.RoundToInt(Slider("MaxGuards", Mathf.Max(s.maxGuards, least), least, RimMarketSettings.NoGuardLimit, 1f, most, Hint("MaxGuards")));
+			Check("MarketTruce", ref s.marketTruce, Hint("MarketTruce"));
 			Check("Haggle", ref s.haggleEnabled, Hint("Haggle"));
 			if (s.haggleEnabled)
 				s.haggleBonus = Slider("HaggleBonus", s.haggleBonus, 0.02f, 0.10f, 0.01f, s.haggleBonus.ToStringPercent(), Hint("HaggleBonus"), SubIndent);

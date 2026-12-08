@@ -41,7 +41,44 @@ namespace RimMarket.Market
 		{
 			int now = Find.TickManager.TicksGame;
 			if (now % FeedInterval == 0) MarketUtility.TopUpFood(lord, full: false);
-			if (!purchasesShown && now % CheckInterval == 0 && lord.CurLordToil is LordToil_ExitMap) ShowPurchases();
+			if (now % CheckInterval != 0) return;
+			if (lord.CurLordToil is LordToil_ExitMap)
+			{
+				if (!purchasesShown) ShowPurchases();
+				return;
+			}
+			if (InnUtility.AnyLodging(lord) && (lord.ticksInToil >= stayTicks || !MarketShoppers.MarketOpen(lord.Map))) SendHomeWithoutBed();
+		}
+
+		private void SendHomeWithoutBed()
+		{
+			List<Pawn> going = null;
+			for (int i = 0; i < lord.ownedPawns.Count; i++)
+			{
+				Pawn p = lord.ownedPawns[i];
+				if (InnUtility.StaysForBed(p)) continue;
+				if (going == null) going = new List<Pawn>();
+				going.Add(p);
+			}
+			if (going == null || going.Count >= lord.ownedPawns.Count) return;
+			Map map = lord.Map;
+			for (int i = 0; i < going.Count; i++)
+			{
+				ShowPurchase(going[i]);
+				Forget(going[i]);
+				lord.RemovePawn(going[i]);
+			}
+			LordMaker.MakeNewLord(lord.faction, new LordJob_ExitMapBest(LocomotionUrgency.Walk), map, going);
+		}
+
+		private void Forget(Pawn pawn)
+		{
+			for (int i = buyers.Count - 1; i >= 0; i--)
+			{
+				if (buyers[i] != pawn) continue;
+				buyers.RemoveAt(i);
+				boughtDefs.RemoveAt(i);
+			}
 		}
 
 		public void Notify_Bought(Pawn pawn, ThingDef def)
@@ -58,23 +95,24 @@ namespace RimMarket.Market
 		private void ShowPurchases()
 		{
 			purchasesShown = true;
-			for (int i = 0; i < lord.ownedPawns.Count; i++)
+			for (int i = 0; i < lord.ownedPawns.Count; i++) ShowPurchase(lord.ownedPawns[i]);
+		}
+
+		private void ShowPurchase(Pawn p)
+		{
+			Thing best = null;
+			float bestValue = 0f;
+			for (int k = 0; k < buyers.Count; k++)
 			{
-				Pawn p = lord.ownedPawns[i];
-				Thing best = null;
-				float bestValue = 0f;
-				for (int k = 0; k < buyers.Count; k++)
-				{
-					if (buyers[k] != p) continue;
-					Thing t = MarketSnacks.Carried(p, boughtDefs[k]);
-					if (t == null) continue;
-					float value = t.MarketValue * t.stackCount;
-					if (best != null && value <= bestValue) continue;
-					best = t;
-					bestValue = value;
-				}
-				if (best != null) PurchaseCarry.Show(p, best);
+				if (buyers[k] != p) continue;
+				Thing t = MarketSnacks.Carried(p, boughtDefs[k]);
+				if (t == null) continue;
+				float value = t.MarketValue * t.stackCount;
+				if (best != null && value <= bestValue) continue;
+				best = t;
+				bestValue = value;
 			}
+			if (best != null) PurchaseCarry.Show(p, best);
 		}
 
 		public override StateGraph CreateGraph()

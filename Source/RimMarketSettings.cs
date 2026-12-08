@@ -38,6 +38,7 @@ namespace RimMarket
 		public const bool DefAwayStalls = true;
 		public const bool DefHegemony = true;
 		public const bool DefSlaveAuctions = true;
+		public const bool DefMarketTruce = true;
 		public const int DefAuctionStartHour = 8;
 		public const int DefAuctionEndHour = 18;
 		public const int DefInnPrice = 20;
@@ -85,6 +86,7 @@ namespace RimMarket
 		public bool hegemonyGoodwill = DefHegemony;
 		public bool hegemonyTerritory = DefHegemony;
 		public bool slaveAuctions = DefSlaveAuctions;
+		public bool marketTruce = DefMarketTruce;
 		public int auctionStartHour = DefAuctionStartHour;
 		public int auctionEndHour = DefAuctionEndHour;
 		public int innPrice = DefInnPrice;
@@ -178,6 +180,7 @@ namespace RimMarket
 			thiefMtbDays = DefThiefMtbDays;
 			thiefReaction = DefThiefReaction;
 			slaveAuctions = DefSlaveAuctions;
+			marketTruce = DefMarketTruce;
 			auctionStartHour = DefAuctionStartHour;
 			auctionEndHour = DefAuctionEndHour;
 			fairEnabled = DefFairEnabled;
@@ -236,6 +239,7 @@ namespace RimMarket
 			Scribe_Values.Look(ref hegemonyGoodwill, "hegemonyGoodwill", DefHegemony);
 			Scribe_Values.Look(ref hegemonyTerritory, "hegemonyTerritory", DefHegemony);
 			Scribe_Values.Look(ref slaveAuctions, "slaveAuctions", DefSlaveAuctions);
+			Scribe_Values.Look(ref marketTruce, "marketTruce", DefMarketTruce);
 			Scribe_Values.Look(ref auctionStartHour, "auctionStartHour", DefAuctionStartHour);
 			Scribe_Values.Look(ref auctionEndHour, "auctionEndHour", DefAuctionEndHour);
 			Scribe_Values.Look(ref innPrice, "innPrice", DefInnPrice);

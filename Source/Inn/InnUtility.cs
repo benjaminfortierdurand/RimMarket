@@ -117,7 +117,7 @@ namespace RimMarket.Inn
 			int beds = 0;
 			foreach (Building_Bed b in room.ContainedBeds)
 			{
-				if (!b.Medical) beds++;
+				if (!b.Medical && b.def.building.bed_humanlike) beds++;
 			}
 			return beds;
 		}
@@ -173,12 +173,24 @@ namespace RimMarket.Inn
 		public static List<Pawn> Payers(Pawn p)
 		{
 			Lord lord = p.GetLord();
-			if (lord != null && !(lord.LordJob is LordJob_MarketShoppers))
+			if (lord == null) return new List<Pawn> { p };
+			if (lord.LordJob is LordJob_MarketShoppers)
 			{
-				StallVisit v = MarketManager.Instance?.VisitFor(lord);
-				if (v != null) return lord.ownedPawns;
+				var group = new List<Pawn> { p };
+				for (int i = 0; i < lord.ownedPawns.Count; i++)
+				{
+					if (lord.ownedPawns[i] != p) group.Add(lord.ownedPawns[i]);
+				}
+				return group;
 			}
-			return new List<Pawn> { p };
+			return MarketManager.Instance?.VisitFor(lord) != null ? lord.ownedPawns : new List<Pawn> { p };
+		}
+
+		public static bool StaysForBed(Pawn p)
+		{
+			if (p == null || !p.Spawned) return false;
+			if (p.CurJobDef == RimMarketDefOf.RimMarket_SleepAtInn || Paid(p)) return true;
+			return MayLodge(p) && CanAfford(p) && FindBed(p) != null;
 		}
 
 		public static int SilverAmong(List<Pawn> pawns)
@@ -379,12 +391,7 @@ namespace RimMarket.Inn
 			if (room == null || room.PsychologicallyOutdoors) return -1;
 			float impressiveness = room.GetStat(RoomStatDefOf.Impressiveness);
 			if (impressiveness < PoorImpressiveness) return -1;
-			int beds = 0;
-			foreach (Building_Bed b in room.ContainedBeds)
-			{
-				if (!b.Medical) beds++;
-			}
-			return beds <= 1 && impressiveness >= FineImpressiveness ? 1 : 0;
+			return BedsIn(room) <= 1 && impressiveness >= FineImpressiveness ? 1 : 0;
 		}
 
 		public static bool Steep(int tier, int price) => price >= SteepAt[Mathf.Clamp(tier, 0, TierCount - 1)];
