@@ -91,10 +91,7 @@ namespace RimMarket.UI
 			if (Widgets.ButtonText(new Rect(inRect.x, y, 120f, 26f), "RimMarket.AwayGoodsSellAll".Translate())) stall.keep.Clear();
 			if (Widgets.ButtonText(new Rect(inRect.x + 128f, y, 120f, 26f), "RimMarket.AwayGoodsKeepAll".Translate()))
 			{
-				for (int i = 0; i < rows.Count; i++)
-				{
-					if (!stall.keep.Contains(rows[i].def)) stall.keep.Add(rows[i].def);
-				}
+				for (int i = 0; i < rows.Count; i++) AwayStallUtility.SetKept(stall, rows[i].def, true);
 			}
 			y += 34f;
 
@@ -118,7 +115,7 @@ namespace RimMarket.UI
 			float value = 0f;
 			for (int i = 0; i < rows.Count; i++)
 			{
-				if (stall.keep.Contains(rows[i].def)) continue;
+				if (AwayStallUtility.Kept(stall, rows[i].def)) continue;
 				kinds++;
 				value += rows[i].value;
 			}
@@ -148,7 +145,7 @@ namespace RimMarket.UI
 		{
 			if (index % 2 == 1) Widgets.DrawLightHighlight(rect);
 			Widgets.DrawHighlightIfMouseover(rect);
-			bool sell = !stall.keep.Contains(row.def);
+			bool sell = !AwayStallUtility.Kept(stall, row.def);
 			float x = rect.x;
 			float colItem = rect.width - ColCount - ColValue - ColSell;
 			Widgets.ThingIcon(new Rect(x + 3f, rect.y + 3f, 24f, 24f), row.def);
@@ -164,11 +161,7 @@ namespace RimMarket.UI
 			GUI.color = Color.white;
 			bool was = sell;
 			Widgets.Checkbox(new Vector2(x + (ColSell - 24f) / 2f, rect.y + 3f), ref sell);
-			if (sell != was)
-			{
-				if (sell) stall.keep.Remove(row.def);
-				else stall.keep.Add(row.def);
-			}
+			if (sell != was) AwayStallUtility.SetKept(stall, row.def, !sell);
 			Text.Anchor = TextAnchor.UpperLeft;
 		}
 	}

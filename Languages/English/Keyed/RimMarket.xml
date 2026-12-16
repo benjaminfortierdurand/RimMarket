@@ -446,7 +446,7 @@ With Better Architect Menu, look in World, right under Miscellaneous.</RimMarket
 
 	<!-- Away stalls -->
 	<RimMarket.Settings.AwayStalls>Stalls in other towns</RimMarket.Settings.AwayStalls>
-	<RimMarket.Settings.AwayStallsHint>Lets a caravan set up a stall at a friendly settlement for one market day and sell its goods to the townsfolk. Allies charge a smaller stall fee. Food and medicine stay with the caravan.</RimMarket.Settings.AwayStallsHint>
+	<RimMarket.Settings.AwayStallsHint>Lets a caravan set up a stall at a friendly settlement for one market day and sell its goods to the townsfolk. Allies charge a smaller stall fee. Food and medicine stay with the caravan unless you put them on the counter.</RimMarket.Settings.AwayStallsHint>
 	<RimMarket.Settings.CaptionHegemony>Hegemony</RimMarket.Settings.CaptionHegemony>
 	<RimMarket.Settings.HegemonyPrices>Local prices at away stalls</RimMarket.Settings.HegemonyPrices>
 	<RimMarket.Settings.HegemonyPricesHint>Stalls in other towns sell at that town's Hegemony prices: goods it lacks sell for more, goods it has plenty of for less.</RimMarket.Settings.HegemonyPricesHint>
@@ -473,7 +473,7 @@ With Better Architect Menu, look in World, right under Miscellaneous.</RimMarket
 	<RimMarket.AwayGoodsLabel>Stall goods</RimMarket.AwayGoodsLabel>
 	<RimMarket.AwayGoodsDesc>Pick what goes on the counter and what stays in your bags.</RimMarket.AwayGoodsDesc>
 	<RimMarket.AwayGoodsTitle>Your stall at {0}</RimMarket.AwayGoodsTitle>
-	<RimMarket.AwayGoodsIntro>Untick what stays in your bags, the rest goes on the counter. Food and medicine never do. You can change it any time with the Stall goods button on the caravan. What you untick stays unticked at your next stall.</RimMarket.AwayGoodsIntro>
+	<RimMarket.AwayGoodsIntro>Untick what stays in your bags, the rest goes on the counter. Food and medicine stay in your bags unless you tick them, and Sell all leaves them alone. You can change it any time with the Stall goods button on the caravan. Your choices carry over to your next stall.</RimMarket.AwayGoodsIntro>
 	<RimMarket.AwayGoodsSellAll>Sell all</RimMarket.AwayGoodsSellAll>
 	<RimMarket.AwayGoodsKeepAll>Keep all</RimMarket.AwayGoodsKeepAll>
 	<RimMarket.AwayGoodsItem>Goods</RimMarket.AwayGoodsItem>
@@ -535,6 +535,43 @@ With Better Architect Menu, look in World, right under Miscellaneous.</RimMarket
 	<RimMarket.AuctionNoSlaves>The {0} slaver has no one to sell this time, so there is no auction.</RimMarket.AuctionNoSlaves>
 	<RimMarket.AuctionNoSlavesIdeo>The {0} slaver has no one to sell: their ideology does not approve of slavery, whatever the sign on the wagon says. No auction today.</RimMarket.AuctionNoSlavesIdeo>
 	<RimMarket.AuctionNoBlock>The {0} slaver brought slaves to sell ({1}), but no auction post stands in this market square.</RimMarket.AuctionNoBlock>
+	<RimMarket.ConsignLabel>Consign slaves</RimMarket.ConsignLabel>
+	<RimMarket.ConsignDesc>Hand prisoners or slaves of yours to the merchant at the market. They go up at this post with the other lots and buyers bid on them.\n\nThe merchant pays the opening price right away and the rest after the sale, and keeps {0}% of it all. If nobody bids, or the caravan leaves before the sale, the merchant keeps them and the advance is all you get.\n\nYour colonists feel about it like about any sale of a prisoner.</RimMarket.ConsignDesc>
+	<RimMarket.ConsignNoMerchant>no merchant who buys people is set up at this market</RimMarket.ConsignNoMerchant>
+	<RimMarket.ConsignMerchantComing>the merchant is still on the way to the stall</RimMarket.ConsignMerchantComing>
+	<RimMarket.ConsignTitle>Consign to the {0} merchant</RimMarket.ConsignTitle>
+	<RimMarket.ConsignIntro>Tick who you hand over. The merchant pays the opening price right away and the rest after the sale, and keeps {0}% of it all. If nobody bids, the merchant keeps them and what was paid up front is all you get.</RimMarket.ConsignIntro>
+	<RimMarket.ConsignPickAll>Tick all</RimMarket.ConsignPickAll>
+	<RimMarket.ConsignPickNone>Untick all</RimMarket.ConsignPickNone>
+	<RimMarket.ConsignPurse>The merchant has {0} silver</RimMarket.ConsignPurse>
+	<RimMarket.ConsignColName>Name</RimMarket.ConsignColName>
+	<RimMarket.ConsignColKind>Status</RimMarket.ConsignColKind>
+	<RimMarket.ConsignColAge>Age</RimMarket.ConsignColAge>
+	<RimMarket.ConsignColValue>Value</RimMarket.ConsignColValue>
+	<RimMarket.ConsignColOpen>Opens at</RimMarket.ConsignColOpen>
+	<RimMarket.ConsignColNow>Paid now</RimMarket.ConsignColNow>
+	<RimMarket.ConsignColPick>Consign</RimMarket.ConsignColPick>
+	<RimMarket.ConsignColPaid>Paid</RimMarket.ConsignColPaid>
+	<RimMarket.ConsignColOutcome>Outcome</RimMarket.ConsignColOutcome>
+	<RimMarket.ConsignNobody>No prisoner or slave of yours that the merchant can reach and would take.</RimMarket.ConsignNobody>
+	<RimMarket.ConsignNoSeller>nobody here is willing to sell them</RimMarket.ConsignNoSeller>
+	<RimMarket.ConsignSummary>{0} ticked, the merchant pays {1} silver now.</RimMarket.ConsignSummary>
+	<RimMarket.ConsignSummaryShort>{0} ticked for {1} silver, but the merchant only has {2}.</RimMarket.ConsignSummaryShort>
+	<RimMarket.ConsignButton>Hand over ({0})</RimMarket.ConsignButton>
+	<RimMarket.ConsignWithMerchant>Already with the merchant, {0} silver paid so far</RimMarket.ConsignWithMerchant>
+	<RimMarket.ConsignStateWaiting>waits for the auction</RimMarket.ConsignStateWaiting>
+	<RimMarket.ConsignStateBlock>on the block now, at {0} silver</RimMarket.ConsignStateBlock>
+	<RimMarket.ConsignStateSold>sold to {0} for {1} silver</RimMarket.ConsignStateSold>
+	<RimMarket.ConsignStateUnsold>no takers, the merchant keeps them</RimMarket.ConsignStateUnsold>
+	<RimMarket.ConsignStateGone>no longer with the caravan</RimMarket.ConsignStateGone>
+	<RimMarket.ConsignOption>{0}: {1} silver now, bidding opens at {2}</RimMarket.ConsignOption>
+	<RimMarket.ConsignConfirm>Hand them over to the {0} merchant?\n\n{1}\n\nThe merchant pays {2} silver now. Each one then goes up for auction, and anything bid above the opening price is yours too, minus the {3}% cut.\n\nThis cannot be undone.</RimMarket.ConsignConfirm>
+	<RimMarket.ConsignFailed>The merchant could not take {0}.</RimMarket.ConsignFailed>
+	<RimMarket.ConsignLotLine>This lot is yours. At this price your share is {0} silver on top of the advance.</RimMarket.ConsignLotLine>
+	<RimMarket.AuctionOwnLot>this lot is yours</RimMarket.AuctionOwnLot>
+	<RimMarket.AuctionConsigned>{0} handed to the {1} merchant for the auction. {2} silver paid in advance.</RimMarket.AuctionConsigned>
+	<RimMarket.AuctionConsignedSold>{0} sold to {1} for {2} silver. Your share on top of the advance: {3} silver.</RimMarket.AuctionConsignedSold>
+	<RimMarket.AuctionConsignedNoTakers>No takers for {0}. The {1} merchant keeps them for the advance.</RimMarket.AuctionConsignedNoTakers>
 
 	<!-- Alerts -->
 	<RimMarket.AlertNoStall>Caravan needs a stall</RimMarket.AlertNoStall>
@@ -848,7 +885,7 @@ They are yours now. Your haulers will put them away, or you can jump to them fro
 	<RimMarket.Guide.PlaceAuction>Place an auction post</RimMarket.Guide.PlaceAuction>
 	<RimMarket.Guide.OpenSettings>Open the settings</RimMarket.Guide.OpenSettings>
 	<RimMarket.Guide.MarkerTitle>The market marker</RimMarket.Guide.MarkerTitle>
-	<RimMarket.Guide.MarkerBody>Everything starts with the market marker (Architect, Market). Put it in the middle of your square: every stall inside its area belongs to the market. The area is a circle around it at first.\n\nSelect it to paint the area by hand like a stockpile or erase part of it, set the stall fee, open or close the market, see your reputation and announce a Great Fair. Once the square is built you can hide it.\n\nThe area reaches at most 30 cells from the marker. For a bigger market, or one inside and one outside your walls, place another marker: you can have several, on this map or on others.</RimMarket.Guide.MarkerBody>
+	<RimMarket.Guide.MarkerBody>Everything starts with the market marker (Architect, Market). Put it in the middle of your square: every stall inside its area belongs to the market. The area is a circle around it at first.\n\nSelect it to paint the area by hand like a stockpile or erase part of it, set the stall fee, open or close the market, see your reputation and announce a Great Fair. Once the square is built you can hide it.\n\nThe area reaches at most 30 cells from the marker. For a bigger market, or one inside and one outside your walls, place another marker: you can have several, on this map or on others.\n\nWhile a marker stands in your colony the market truce holds: visitors from factions at war with each other don't fight there, and nobody packs up over it. It can be turned off in the mod settings.</RimMarket.Guide.MarkerBody>
 	<RimMarket.Guide.MarkerPlaced>A market marker on this map</RimMarket.Guide.MarkerPlaced>
 	<RimMarket.Guide.MarkerOpen>The market is open</RimMarket.Guide.MarkerOpen>
 	<RimMarket.Guide.StallsTitle>Your stalls</RimMarket.Guide.StallsTitle>
@@ -882,7 +919,7 @@ A table with chairs or a campfire inside the market area gives them a place for 
 	<RimMarket.Guide.FairTitle>The Great Fair</RimMarket.Guide.FairTitle>
 	<RimMarket.Guide.FairBody>With three stalls or more, the marker can announce a Great Fair three days ahead. On the day, up to six caravans set up at once, crowds of shoppers come with fuller purses (the more stalls, the bigger the crowds), and your colonists come to enjoy it.\n\nAt six in the evening the judges pick the best stall. The fair closes at ten with sky lanterns, or fireworks if most stalls are built from metal.</RimMarket.Guide.FairBody>
 	<RimMarket.Guide.AuctionTitle>Slave auctions</RimMarket.Guide.AuctionTitle>
-	<RimMarket.Guide.AuctionBody>Build an auction post (Architect, Market) inside the market. When a caravan brings slaves, the auction is announced two hours ahead and buyers come to sit in front of the post. Each lot opens at half its value.\n\nLots are only called during the auction hours (mod settings, Events). After that the slaver goes to rest and the sale goes on the next day, and the caravan stays until its last lot.\n\nSelect the post while a lot is up to bid. If nobody outbids you, the silver comes out of your stockpiles and the slave joins your colony.</RimMarket.Guide.AuctionBody>
+	<RimMarket.Guide.AuctionBody>Build an auction post (Architect, Market) inside the market. When a caravan brings slaves, the auction is announced two hours ahead and buyers come to sit in front of the post. Each lot opens at half its value.\n\nLots are only called during the auction hours (mod settings, Events). After that the slaver goes to rest and the sale goes on the next day, and the caravan stays until its last lot.\n\nSelect the post while a lot is up to bid. If nobody outbids you, the silver comes out of your stockpiles and the slave joins your colony.\n\nYou can sell your own prisoners and slaves there too. While a merchant who buys people is at the market, select the post and click Consign slaves. A table lists them with what each would bring, tick the ones you hand over. The merchant pays the opening price at once, puts them up with the other lots and hands you the rest after the sale, minus a cut. The same table then shows how each sale went.</RimMarket.Guide.AuctionBody>
 	<RimMarket.Guide.AuctionPost>An auction post</RimMarket.Guide.AuctionPost>
 	<RimMarket.Guide.RoutesTitle>Routes, orders and notices</RimMarket.Guide.RoutesTitle>
 	<RimMarket.Guide.HegemonyTitle>Hegemony</RimMarket.Guide.HegemonyTitle>

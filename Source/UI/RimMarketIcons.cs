@@ -13,6 +13,8 @@ namespace RimMarket.UI
 		public static readonly Texture2D FeeMode = Load("RimMarket_FeeMode");
 		public static readonly Texture2D ShowMarker = TexCommand.GatherSpotActive;
 		public static readonly Texture2D Bid = Load("RimMarket_Bid");
+		public static readonly Texture2D Consign =
+			ContentFinder<Texture2D>.Get("UI/Commands/ForPrisoners", reportFailure: false) ?? Bid;
 		public static readonly Texture2D Reputation = Load("RimMarket_Reputation");
 		public static readonly Texture2D ColonyStall = Load("RimMarket_ColonyStall");
 		public static readonly Texture2D GreatFair = Load("RimMarket_GreatFair");

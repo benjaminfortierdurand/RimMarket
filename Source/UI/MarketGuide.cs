@@ -192,6 +192,7 @@ namespace RimMarket.UI
 			{
 				new GuideCheck(L("MarkerPlaced"), markers.Count > 0, GuideLine.Required),
 				new GuideCheck(L("MarkerOpen"), markers.Any(t => t is Building_MarketMarker m && m.Open), GuideLine.Required),
+				OnOff("MarketTruce", RimMarketMod.Settings.marketTruce),
 			};
 		}
 

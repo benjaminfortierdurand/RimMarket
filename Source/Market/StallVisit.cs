@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RimMarket.Auction;
 using RimMarket.Buildings;
 using RimWorld;
 using UnityEngine;
@@ -66,6 +67,8 @@ namespace RimMarket.Market
 		public int orderId;
 		public List<Pawn> posted = new List<Pawn>();
 		public List<Pawn> members = new List<Pawn>();
+		public List<ConsignedLot> consigned = new List<ConsignedLot>();
+		public List<Pawn> auctionDone = new List<Pawn>();
 		public List<int> postedSince = new List<int>();
 		public Pawn reliefIn;
 		public int reliefSlot = -1;
@@ -108,6 +111,18 @@ namespace RimMarket.Market
 		public bool TraderOk => trader != null && trader.Spawned && !trader.Dead && !trader.Downed && trader.GetLord() == lord;
 
 		public int TicksLeft => Mathf.Max(0, endTick - Find.TickManager.TicksGame);
+
+		public ConsignedLot ConsignedLotOf(Pawn p)
+		{
+			if (p == null) return null;
+			for (int i = 0; i < consigned.Count; i++)
+			{
+				if (consigned[i].pawn == p) return consigned[i];
+			}
+			return null;
+		}
+
+		public int OpenPriceOf(Pawn p) => ConsignedLotOf(p)?.open ?? -1;
 
 		public void ExposeData()
 		{
@@ -161,6 +176,8 @@ namespace RimMarket.Market
 			Scribe_Values.Look(ref orderId, "orderId");
 			Scribe_Collections.Look(ref posted, "posted", LookMode.Reference);
 			Scribe_Collections.Look(ref members, "members", LookMode.Reference);
+			Scribe_Collections.Look(ref consigned, "consignedLots", LookMode.Deep);
+			Scribe_Collections.Look(ref auctionDone, "auctionDone", LookMode.Reference);
 			Scribe_Collections.Look(ref postedSince, "postedSince", LookMode.Value);
 			Scribe_References.Look(ref reliefIn, "reliefIn");
 			Scribe_Values.Look(ref reliefSlot, "reliefSlot", -1);
@@ -174,6 +191,10 @@ namespace RimMarket.Market
 			{
 				if (members == null) members = new List<Pawn>();
 				members.RemoveAll(p => p == null);
+				if (consigned == null) consigned = new List<ConsignedLot>();
+				consigned.RemoveAll(c => c == null);
+				if (auctionDone == null) auctionDone = new List<Pawn>();
+				auctionDone.RemoveAll(p => p == null);
 				if (repDeltas == null) repDeltas = new List<float>();
 				while (repDeltas.Count < 4) repDeltas.Add(0f);
 				if (reasonKeys == null) reasonKeys = new List<string>();

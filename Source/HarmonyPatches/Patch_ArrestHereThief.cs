@@ -24,7 +24,7 @@ namespace RimMarket.HarmonyPatches
 
 		public static void Postfix(FloatMenuOption __result, Pawn clickedPawn, FloatMenuContext context)
 		{
-			if (__result == null || !ThiefUtility.IsCulprit(clickedPawn)) return;
+			if (__result == null || !ThiefUtility.RedHanded(clickedPawn)) return;
 			string warn = ": " + "AngersFaction".Translate().CapitalizeFirst();
 			string label = __result.Label;
 			if (label != null && label.Contains(warn))

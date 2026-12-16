@@ -542,11 +542,11 @@ namespace RimMarket.Market
 			a.state = SlaveAuction.StateLot;
 			a.lot = lot;
 			a.lotNumber++;
-			a.price = AuctionUtility.StartPrice(lot);
+			a.price = AuctionUtility.OpenPrice(lot, v);
 			a.leader = SlaveAuction.LeaderNone;
 			a.leaderIndex = -1;
 			a.lotEndTick = Find.TickManager.TicksGame + AuctionUtility.LotTicks;
-			a.bidders = AuctionUtility.MakeBidders(v.map, lot, a.block);
+			a.bidders = AuctionUtility.MakeBidders(v.map, lot, a.block, a.price);
 			KeepOnBlock(a);
 			if (!a.moodGiven)
 			{
@@ -608,7 +608,7 @@ namespace RimMarket.Market
 
 		public void PlayerBid(SlaveAuction a)
 		{
-			if (a == null || !a.LotRunning || a.leader == SlaveAuction.LeaderPlayer || a.block?.Map == null) return;
+			if (a == null || !a.LotRunning || a.leader == SlaveAuction.LeaderPlayer || a.block?.Map == null || OwnLot(a)) return;
 			int next = AuctionUtility.NextBid(a);
 			if (AuctionUtility.ColonySilver(a.block.Map) < next)
 			{
@@ -657,29 +657,132 @@ namespace RimMarket.Market
 			{
 				AuctionBidder winner = a.Leader;
 				a.done.Add(lot);
+				ConsignedLot own = v.ConsignedLotOf(lot);
 				if (winner.pawn == null || !AuctionUtility.BidderStillIn(winner) || MarketUtility.SilverOf(winner.pawn) < a.price)
 				{
+					if (own != null) own.state = ConsignedLot.Unsold;
 					Say("RimMarket.AuctionBuyerGone", lot.LabelShortCap, targets, MessageTypeDefOf.NeutralEvent);
 					FinishLot(a);
 					return;
 				}
 				ThingOwner purse = ThiefUtility.CarrierOf(v)?.inventory?.innerContainer ?? v.trader?.inventory?.innerContainer;
 				int paid = MarketUtility.TransferSilver(winner.pawn, purse, a.price);
-				RecordGuestSale(v, paid);
-				AuctionBuyers.HandOver(lot, winner.pawn);
-				Say("RimMarket.AuctionSoldTo", lot.LabelShortCap, winner.name, paid, targets, MessageTypeDefOf.NeutralEvent);
+				if (own != null)
+				{
+					int share = AuctionUtility.Share(own.open, paid);
+					RecordGuestSale(v, Mathf.Max(0, paid - share - own.advance));
+					AuctionBuyers.HandOver(lot, winner.pawn);
+					own.state = ConsignedLot.Sold;
+					own.price = paid;
+					own.buyer = winner.name;
+					own.share = PayOut(v, share, a.block);
+					Say("RimMarket.AuctionConsignedSold", lot.LabelShortCap, winner.name, paid, own.share, targets, MessageTypeDefOf.PositiveEvent);
+				}
+				else
+				{
+					RecordGuestSale(v, paid);
+					AuctionBuyers.HandOver(lot, winner.pawn);
+					Say("RimMarket.AuctionSoldTo", lot.LabelShortCap, winner.name, paid, targets, MessageTypeDefOf.NeutralEvent);
+				}
 			}
 			else
 			{
 				a.done.Add(lot);
-				Say("RimMarket.AuctionNoTakers", lot.LabelShortCap, targets, MessageTypeDefOf.NeutralEvent);
+				ConsignedLot own = v.ConsignedLotOf(lot);
+				if (own != null)
+				{
+					own.state = ConsignedLot.Unsold;
+					Say("RimMarket.AuctionConsignedNoTakers", lot.LabelShortCap, v.faction?.Name ?? "?", targets, MessageTypeDefOf.NeutralEvent);
+				}
+				else
+				{
+					Say("RimMarket.AuctionNoTakers", lot.LabelShortCap, targets, MessageTypeDefOf.NeutralEvent);
+				}
 			}
 			FinishLot(a);
+		}
+
+		public bool OwnLot(SlaveAuction a)
+		{
+			return a?.lot != null && (VisitById(a.visitId)?.OpenPriceOf(a.lot) ?? -1) > 0;
+		}
+
+		public void ConsignAll(List<Pawn> slaves, StallVisit v, Building_AuctionBlock block)
+		{
+			if (slaves == null || v?.lord == null || block == null || !block.Spawned) return;
+			var taken = new List<string>();
+			var refused = new List<string>();
+			int purse = InnUtility.SilverAmong(v.lord.ownedPawns);
+			int due = 0;
+			for (int i = 0; i < slaves.Count; i++)
+			{
+				Pawn p = slaves[i];
+				if (p == null) continue;
+				string name = p.LabelShortCap;
+				ConsignedLot lot = Consign(p, v, purse - due);
+				if (lot == null)
+				{
+					refused.Add(name);
+					continue;
+				}
+				taken.Add(name);
+				due += lot.advance;
+			}
+			if (taken.Count > 0)
+			{
+				int paid = PayOut(v, due, block);
+				if (AuctionFor(v.id) == null)
+				{
+					v.auctionHeld = false;
+					v.auctionLaterNoted = false;
+				}
+				v.dutiesDirty = true;
+				Say("RimMarket.AuctionConsigned", taken.ToCommaList(useAnd: true), v.faction?.Name ?? "?", paid, new LookTargets(block), MessageTypeDefOf.PositiveEvent);
+			}
+			if (refused.Count > 0)
+				Messages.Message("RimMarket.ConsignFailed".Translate(refused.ToCommaList(useAnd: true)), block, MessageTypeDefOf.RejectInput, historical: false);
+		}
+
+		private ConsignedLot Consign(Pawn slave, StallVisit v, int purse)
+		{
+			if (v.closed || !v.LordAlive || !v.TraderOk || v.trader.trader == null) return null;
+			if (!AuctionUtility.Consignable(v).Contains(slave)) return null;
+			Pawn seller = AuctionUtility.SellerFor(slave, v);
+			int open = AuctionUtility.StartPrice(slave);
+			int advance = AuctionUtility.Advance(open);
+			if (seller == null || purse < advance) return null;
+			string name = slave.LabelShortCap;
+			bool slavery = GuestUtility.IsSellingToSlavery(slave, v.faction);
+			v.trader.trader.GiveSoldThingToTrader(slave, 1, seller);
+			if (slave.GetLord() != v.lord) return null;
+			if (slavery) Find.HistoryEventsManager.RecordEvent(new HistoryEvent(HistoryEventDefOf.SoldSlave, seller.Named(HistoryEventArgsNames.Doer)));
+			var lot = new ConsignedLot { pawn = slave, name = name, open = open, advance = advance };
+			v.consigned.Add(lot);
+			return lot;
+		}
+
+		private int PayOut(StallVisit v, int amount, Building_AuctionBlock block)
+		{
+			if (amount <= 0 || v?.lord == null || block?.Map == null) return 0;
+			List<Thing> taken = MarketUtility.TakePayment(v.lord.ownedPawns, amount, false);
+			int got = 0;
+			for (int i = 0; i < taken.Count; i++)
+			{
+				got += taken[i].stackCount;
+				GenPlace.TryPlaceThing(taken[i], block.Position, block.Map, ThingPlaceMode.Near);
+			}
+			if (got <= 0) return 0;
+			AddTakings(got);
+			RimMarketDefOf.Silver_Drop?.PlayOneShot(new TargetInfo(block.Position, block.Map));
+			MoteMaker.ThrowText(block.DrawPos, block.Map, "+" + got, 3.9f);
+			return got;
 		}
 
 		private void FinishLot(SlaveAuction a)
 		{
 			if (a.lot != null && !a.done.Contains(a.lot)) a.done.Add(a.lot);
+			StallVisit visit = VisitById(a.visitId);
+			if (visit != null && a.lot != null && !visit.auctionDone.Contains(a.lot)) visit.auctionDone.Add(a.lot);
 			ReleaseFromBlock(a.lot);
 			a.lot = null;
 			a.state = SlaveAuction.StateWaiting;
@@ -709,12 +812,14 @@ namespace RimMarket.Market
 		private List<AwayStall> awayStalls = new List<AwayStall>();
 		private Dictionary<int, int> awayCooldowns = new Dictionary<int, int>();
 		private List<ThingDef> awayKeep = new List<ThingDef>();
+		private List<ThingDef> awaySell = new List<ThingDef>();
 
 		public IReadOnlyList<AwayStall> AwayStalls => awayStalls;
 
 		public void RememberAwayKeep(AwayStall st)
 		{
 			if (st?.keep != null) awayKeep = new List<ThingDef>(st.keep);
+			if (st?.sell != null) awaySell = new List<ThingDef>(st.sell);
 		}
 
 		public AwayStall AwayStallFor(Caravan caravan)
@@ -764,6 +869,7 @@ namespace RimMarket.Market
 				endTick = now + AwayStallUtility.MarketTicks,
 				nextHourTick = now + AwayStallUtility.HourTicks,
 				keep = new List<ThingDef>(awayKeep),
+				sell = new List<ThingDef>(awaySell),
 			};
 			awayStalls.Add(st);
 			caravan.pather.StopDead();
@@ -808,7 +914,8 @@ namespace RimMarket.Market
 		{
 			if (st == null || !awayStalls.Remove(st)) return;
 			Step(() => AwayStallUtility.PaySilver(st));
-			if (st.settlement != null) awayCooldowns[st.settlement.ID] = Find.TickManager.TicksGame + AwayStallUtility.CooldownTicks;
+			if (st.settlement != null && (st.itemsSold > 0 || reason != AwayStall.EndPackedUp))
+				awayCooldowns[st.settlement.ID] = Find.TickManager.TicksGame + AwayStallUtility.CooldownTicks;
 			Faction host = st.Host;
 			if (reason != AwayStall.EndLost && host != null && !host.IsPlayer && !host.HostileTo(Faction.OfPlayer) && st.itemsSold > 0)
 			{
@@ -1932,6 +2039,12 @@ namespace RimMarket.Market
 			MarketMessages.Show(key.Translate(a, b, c), targets, type);
 		}
 
+		private static void Say(string key, NamedArgument a, NamedArgument b, NamedArgument c, NamedArgument d, LookTargets targets, MessageTypeDef type)
+		{
+			if (!S.showMessages) return;
+			MarketMessages.Show(key.Translate(a, b, c, d), targets, type);
+		}
+
 		public override void ExposeData()
 		{
 			base.ExposeData();
@@ -1955,6 +2068,7 @@ namespace RimMarket.Market
 			Scribe_Collections.Look(ref auctions, "auctions", LookMode.Deep);
 			Scribe_Collections.Look(ref awayCooldowns, "awayCooldowns", LookMode.Value, LookMode.Value);
 			Scribe_Collections.Look(ref awayKeep, "awayKeep", LookMode.Def);
+			Scribe_Collections.Look(ref awaySell, "awaySell", LookMode.Def);
 			Scribe_Collections.Look(ref innPaid, "innPaid", LookMode.Value, LookMode.Value);
 			Scribe_Collections.Look(ref innPrices, "innPrices", LookMode.Value);
 			Scribe_Collections.Look(ref guestBook, "guestBook", LookMode.Deep);
@@ -2001,6 +2115,8 @@ namespace RimMarket.Market
 				if (awayCooldowns == null) awayCooldowns = new Dictionary<int, int>();
 				if (awayKeep == null) awayKeep = new List<ThingDef>();
 				awayKeep.RemoveAll(d => d == null);
+				if (awaySell == null) awaySell = new List<ThingDef>();
+				awaySell.RemoveAll(d => d == null);
 				if (reputation == null) reputation = new MarketReputation();
 				if (ledgers == null) ledgers = new List<FactionLedger>();
 				ledgers.RemoveAll(l => l == null || l.faction == null);

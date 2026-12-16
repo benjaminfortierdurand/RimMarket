@@ -26,4 +26,14 @@
 		</nomatch>
 	</Operation>
 
+	<Operation Class="PatchOperationConditional">
+		<xpath>Defs/WorldObjectDef[defName="VehicleCaravan"]/comps</xpath>
+		<match Class="PatchOperationAdd">
+			<xpath>Defs/WorldObjectDef[defName="VehicleCaravan"]/comps</xpath>
+			<value>
+				<li Class="RimMarket.Away.WorldObjectCompProperties_CaravanStall" />
+			</value>
+		</match>
+	</Operation>
+
 </Patch>

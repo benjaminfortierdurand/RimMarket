@@ -84,6 +84,12 @@ namespace RimMarket.Thieves
 			return p != null && p.guilt != null && p.guilt.IsGuilty && p.GetLord()?.LordJob is LordJob_MarketThief;
 		}
 
+		public static bool RedHanded(Pawn p)
+		{
+			if (IsCulprit(p)) return true;
+			return p?.guilt != null && p.guilt.TicksUntilInnocent > 0 && MarketManager.Instance?.WasThief(p) == true;
+		}
+
 		public static bool CaughtThief(Pawn p)
 		{
 			if (IsCulprit(p)) return true;

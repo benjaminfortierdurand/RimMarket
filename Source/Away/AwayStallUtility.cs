@@ -41,9 +41,20 @@ namespace RimMarket.Away
 		{
 			if (t == null || t is Pawn || t.Destroyed || t.stackCount <= 0) return false;
 			if (t.def == ThingDefOf.Silver || t.MarketValue <= 0f) return false;
-			if (t.def.IsNutritionGivingIngestible || t.def.IsMedicine) return false;
 			TraderKindDef kind = s?.TraderKind;
 			return kind != null && kind.WillTrade(t.def);
+		}
+
+		public static bool HeldBack(ThingDef def) => def != null && (def.IsNutritionGivingIngestible || def.IsMedicine);
+
+		public static bool Kept(AwayStall st, ThingDef def) => HeldBack(def) ? !st.sell.Contains(def) : st.keep.Contains(def);
+
+		public static void SetKept(AwayStall st, ThingDef def, bool kept)
+		{
+			bool held = HeldBack(def);
+			List<ThingDef> list = held ? st.sell : st.keep;
+			if (held == kept) list.Remove(def);
+			else if (!list.Contains(def)) list.Add(def);
 		}
 
 		public static List<Thing> SellableItems(Caravan caravan, Settlement s)
@@ -61,7 +72,7 @@ namespace RimMarket.Away
 		public static List<Thing> Stock(AwayStall st)
 		{
 			List<Thing> list = SellableItems(st.caravan, st.settlement);
-			list.RemoveAll(t => st.keep.Contains(t.def));
+			list.RemoveAll(t => Kept(st, t.def));
 			return list;
 		}
 
