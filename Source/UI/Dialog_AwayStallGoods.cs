@@ -41,6 +41,7 @@ namespace RimMarket.UI
 		public override void PreClose()
 		{
 			base.PreClose();
+			if (stall != null) stall.waiting = false;
 			MarketManager.Instance?.RememberAwayKeep(stall);
 		}
 

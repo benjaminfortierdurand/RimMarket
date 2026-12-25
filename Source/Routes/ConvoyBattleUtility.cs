@@ -24,6 +24,7 @@ namespace RimMarket.Routes
 		private const float EscortPoints = 1.5f;
 		private const float AttackFactor = 1.4f;
 		private const float FarFromEnemies = 0.6f;
+		private const string VehicleCaravanDef = "VehicleCaravan";
 		private const float ArriveMin = 18f;
 		private const int HoldOutMin = 60000;
 		private const int HoldOutMax = 180000;
@@ -141,13 +142,14 @@ namespace RimMarket.Routes
 				if (p.needs?.food != null) p.needs.food.CurLevel = p.needs.food.MaxLevel;
 			}
 			LordMaker.MakeNewLord(faction, new LordJob_ConvoyCamp(center, radius - 1.5f), map, traders);
-			if (!RCellFinder.TryFindRandomPawnEntryCell(out IntVec3 entry, map, CellFinder.EdgeRoadChance_Hostile)) entry = CellFinder.RandomEdgeCell(map);
+			string label = caravan.Label;
+			bool vehicles = caravan.def.defName == VehicleCaravanDef;
+			IntVec3 entry = EnemyEntry(map, center, vehicles ? EnterWithVehicles(caravan, map) : IntVec3.Invalid);
 			battle.enemyEntry = entry;
 			for (int i = 0; i < raiders.Count; i++)
 				GenSpawn.Spawn(raiders[i], CellFinder.RandomClosewalkCellNear(entry, map, 8), map, Rot4.Random);
 			LordMaker.MakeNewLord(enemy, new LordJob_AssaultColony(enemy, canKidnap: true, canTimeoutOrFlee: true, sappers: false, useAvoidGridSmart: false, canSteal: false), map, raiders);
-			string label = caravan.Label;
-			EnterNearCamp(caravan, map, entry, center);
+			if (!vehicles) EnterNearCamp(caravan, map, entry, center);
 			Find.TickManager.Notify_GeneratedPotentiallyHostileMap();
 			CameraJumper.TryJump(center, map);
 			Find.LetterStack.ReceiveLetter("RimMarket.ConvoyBattleLabel".Translate(),
@@ -193,6 +195,24 @@ namespace RimMarket.Routes
 			{
 				if (!pawns[i].Spawned && !pawns[i].Discarded) Find.WorldPawns.PassToWorld(pawns[i], PawnDiscardDecideMode.Discard);
 			}
+		}
+
+		private static IntVec3 EnterWithVehicles(Caravan caravan, Map map)
+		{
+			List<Pawn> arriving = caravan.pawns.InnerListForReading.ToList();
+			CaravanEnterMapUtility.Enter(caravan, map, CaravanEnterMode.Edge, CaravanDropInventoryMode.DoNotDrop, draftColonists: true);
+			return arriving.FirstOrDefault(p => p.Spawned && p.Map == map)?.Position ?? IntVec3.Invalid;
+		}
+
+		private static IntVec3 EnemyEntry(Map map, IntVec3 center, IntVec3 helpers)
+		{
+			if (helpers.IsValid)
+			{
+				float far = MapSize * FarFromEnemies;
+				Predicate<IntVec3> away = c => c.DistanceTo(helpers) >= far;
+				if (RCellFinder.TryFindRandomPawnEntryCell(out IntVec3 spot, map, CellFinder.EdgeRoadChance_Hostile, false, away) || TryEdge(map, center, away, out spot)) return spot;
+			}
+			return RCellFinder.TryFindRandomPawnEntryCell(out IntVec3 entry, map, CellFinder.EdgeRoadChance_Hostile) ? entry : CellFinder.RandomEdgeCell(map);
 		}
 
 		private static void EnterNearCamp(Caravan caravan, Map map, IntVec3 enemy, IntVec3 center)

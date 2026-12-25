@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using RimWorld;
 using RimWorld.Planet;
@@ -258,6 +259,20 @@ namespace RimMarket.Routes
 			foreach (FloatMenuOption o in CaravanArrivalActionUtility.GetFloatMenuOptions(() => ConvoyBattleUtility.CanHelp(this),
 				() => new CaravanArrivalAction_HelpConvoy(this), "RimMarket.HelpConvoy".Translate(), caravan, Tile, this))
 				yield return o;
+		}
+
+		public override IEnumerable<FloatMenuOption> GetTransportersFloatMenuOptions(IEnumerable<IThingHolder> pods, Action<PlanetTile, TransportersArrivalAction> launchAction)
+		{
+			foreach (FloatMenuOption o in base.GetTransportersFloatMenuOptions(pods, launchAction)) yield return o;
+			if (!UnderAttack) yield break;
+			foreach (FloatMenuOption o in TransportersArrivalAction_HelpConvoy.GetFloatMenuOptions(launchAction, pods, this, false)) yield return o;
+		}
+
+		public override IEnumerable<FloatMenuOption> GetShuttleFloatMenuOptions(IEnumerable<IThingHolder> pods, Action<PlanetTile, TransportersArrivalAction> launchAction)
+		{
+			foreach (FloatMenuOption o in base.GetShuttleFloatMenuOptions(pods, launchAction)) yield return o;
+			if (!UnderAttack) yield break;
+			foreach (FloatMenuOption o in TransportersArrivalAction_HelpConvoy.GetFloatMenuOptions(launchAction, pods, this, true)) yield return o;
 		}
 
 		public override void ExposeData()

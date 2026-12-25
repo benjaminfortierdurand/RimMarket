@@ -47,14 +47,32 @@ namespace RimMarket.Away
 
 		public static bool HeldBack(ThingDef def) => def != null && (def.IsNutritionGivingIngestible || def.IsMedicine);
 
-		public static bool Kept(AwayStall st, ThingDef def) => HeldBack(def) ? !st.sell.Contains(def) : st.keep.Contains(def);
+		public static bool Kept(AwayStall st, ThingDef def)
+		{
+			if (st.bought.Contains(def)) return true;
+			return HeldBack(def) ? !st.sell.Contains(def) : st.keep.Contains(def);
+		}
 
 		public static void SetKept(AwayStall st, ThingDef def, bool kept)
 		{
+			st.bought.Remove(def);
 			bool held = HeldBack(def);
 			List<ThingDef> list = held ? st.sell : st.keep;
 			if (held == kept) list.Remove(def);
 			else if (!list.Contains(def)) list.Add(def);
+		}
+
+		public static void Notify_Buying(Caravan caravan, Thing thing)
+		{
+			ThingDef def = thing?.def;
+			if (caravan == null || def == null || thing is Pawn || def == ThingDefOf.Silver) return;
+			AwayStall st = MarketManager.Instance?.AwayStallFor(caravan);
+			if (st == null || Kept(st, def)) return;
+			bool onCounter = Stock(st).Exists(t => t.def == def);
+			st.bought.Add(def);
+			if (!onCounter) return;
+			st.waiting = true;
+			Say("RimMarket.AwayBoughtOffCounter".Translate(def.LabelCap), st, MessageTypeDefOf.NeutralEvent);
 		}
 
 		public static List<Thing> SellableItems(Caravan caravan, Settlement s)

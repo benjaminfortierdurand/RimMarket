@@ -906,7 +906,7 @@ namespace RimMarket.Market
 					EndAwayStall(st, AwayStall.EndNormal);
 					continue;
 				}
-				if (AwayStallUtility.Stock(st).Count == 0) EndAwayStall(st, st.itemsSold > 0 ? AwayStall.EndSoldOut : AwayStall.EndPackedUp);
+				if (!st.waiting && AwayStallUtility.Stock(st).Count == 0) EndAwayStall(st, st.itemsSold > 0 ? AwayStall.EndSoldOut : AwayStall.EndPackedUp);
 			}
 		}
 

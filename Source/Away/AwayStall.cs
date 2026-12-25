@@ -32,6 +32,8 @@ namespace RimMarket.Away
 		public int eventUntil = -1;
 		public List<ThingDef> keep = new List<ThingDef>();
 		public List<ThingDef> sell = new List<ThingDef>();
+		public List<ThingDef> bought = new List<ThingDef>();
+		public bool waiting;
 
 		public Faction Host => settlement?.Faction;
 
@@ -55,11 +57,15 @@ namespace RimMarket.Away
 			Scribe_Values.Look(ref eventUntil, "eventUntil", -1);
 			Scribe_Collections.Look(ref keep, "keep", LookMode.Def);
 			Scribe_Collections.Look(ref sell, "sell", LookMode.Def);
+			Scribe_Collections.Look(ref bought, "bought", LookMode.Def);
+			Scribe_Values.Look(ref waiting, "waiting");
 			if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
 			if (keep == null) keep = new List<ThingDef>();
 			if (sell == null) sell = new List<ThingDef>();
+			if (bought == null) bought = new List<ThingDef>();
 			keep.RemoveAll(d => d == null);
 			sell.RemoveAll(d => d == null);
+			bought.RemoveAll(d => d == null);
 		}
 	}
 }
